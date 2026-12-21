@@ -5,7 +5,7 @@
 <p>Private, self-hosted PDF assistant. Upload a PDF, index its text locally, and ask questions with an Ollama language model.</p>
 
 <p>
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
   <img alt="Ollama" src="https://img.shields.io/badge/Models-Ollama-black">
   <img alt="Docker Compose" src="https://img.shields.io/badge/Run-Docker%20Compose-2496ED?logo=docker&logoColor=white">
@@ -13,13 +13,13 @@
 
 </div>
 
-> **At a glance:** FastAPI · LlamaIndex · Ollama (`qwen2.5:latest`, `nomic-embed-text`) · Qdrant · Python 3.12 · Docker Compose
+> **At a glance:** FastAPI · LlamaIndex · Ollama (`qwen2.5:latest`, `nomic-embed-text`) · Qdrant · Python 3.14 · Docker Compose
 
 ## Technologies and tools
 
 | Technology or tool | Use |
 | --- | --- |
-| Python 3.12, FastAPI, and Uvicorn | Application language, HTTP API, and server. |
+| Python 3.14, FastAPI, and Uvicorn | Application language, HTTP API, and server. |
 | LlamaIndex | PDF text processing, chunking, and retrieval orchestration. |
 | pypdf | PDF text extraction. |
 | Ollama (`qwen2.5:latest`, `nomic-embed-text`) | Local answer generation and embeddings. |
@@ -60,7 +60,7 @@ For the recommended Docker Compose setup:
 - On Windows, Docker Desktop's Linux container engine enabled
 - Several gigabytes of free disk space for the Ollama models
 
-For a manual local setup, use Python 3.12, Ollama, and Qdrant. The detailed Windows Qdrant setup and model commands are in [Local setup](#local-setup).
+For a manual local setup, use Python 3.14, Ollama, and Qdrant. The detailed Windows Qdrant setup and model commands are in [Local setup](#local-setup).
 
 ## Architecture
 
@@ -220,7 +220,7 @@ docker compose down
 
 ### Local setup
 
-Use this option if you want to run the Python app, Ollama, and Qdrant directly on your machine instead of using Compose. It requires Python 3.12, [Ollama](https://ollama.com/download) listening on port `11434`, and Qdrant listening on port `6333`.
+Use this option if you want to run the Python app, Ollama, and Qdrant directly on your machine instead of using Compose. It requires Python 3.14, [Ollama](https://ollama.com/download) listening on port `11434`, and Qdrant listening on port `6333`.
 
 For a fresh clone, Docker Compose is the portable option: it downloads and runs Qdrant without requiring a separate executable. For a manual Windows setup, download the official **`qdrant-x86_64-pc-windows-msvc.zip`** asset from [Qdrant's latest GitHub release](https://github.com/qdrant/qdrant/releases/latest), then extract it; the archive contains `qdrant.exe`. Keep the executable, `storage`, and `snapshots` outside Git. The repository ignores an optional `local-qdrant/` folder if you choose to unpack Qdrant there.
 
@@ -354,7 +354,7 @@ The endpoint tests Qdrant connectivity and requests an embedding from Ollama. On
 local-rag-studio/
 ├── app.py                    # FastAPI app, startup checks, ingestion, retrieval, chat, summary
 ├── docker-compose.yml        # Ollama, model-pull job, Qdrant, and app services
-├── Dockerfile                # Python 3.12 app image
+├── Dockerfile                # Python 3.14 app image
 ├── requirements-docker.txt   # Runtime dependencies installed in the app image
 ├── requirements.txt          # Expanded Python environment and development/test packages
 ├── test_rag.py               # Standalone Ollama + LlamaIndex smoke-test script
@@ -380,6 +380,8 @@ local-rag-studio/
 | Chunk size | 800 |
 | Chunk overlap | 100 |
 | Retrieval count | Up to 8 chunks per document question |
+
+> **Model quality and performance:** `qwen2.5` is the basic default model. A higher-end LLM may produce better results, but can use more system resources and slow response times. Performance depends on the model and its parameter values.
 
 The embedding dimension is detected from a startup test embedding and used when creating the Qdrant collection.
 
