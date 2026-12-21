@@ -1,6 +1,17 @@
-# Local RAG Studio
+<div align="center">
 
-A private, self-hosted PDF assistant. Upload a PDF, index its text locally, and ask questions with an Ollama language model. FastAPI serves the app and API, while Qdrant stores document vectors for semantic retrieval.
+<h1>Local RAG Studio</h1>
+
+<p>Private, self-hosted PDF assistant. Upload a PDF, index its text locally, and ask questions with an Ollama language model.</p>
+
+<p>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="Ollama" src="https://img.shields.io/badge/Models-Ollama-black">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Run-Docker%20Compose-2496ED?logo=docker&logoColor=white">
+</p>
+
+</div>
 
 > **At a glance:** FastAPI · LlamaIndex · Ollama (`qwen2.5:latest`, `nomic-embed-text`) · Qdrant · Python 3.12 · Docker Compose
 
@@ -19,6 +30,7 @@ A private, self-hosted PDF assistant. Upload a PDF, index its text locally, and 
 ## Contents
 
 - [What it does](#what-it-does)
+- [Prerequisites](#prerequisites)
 - [Architecture](#architecture)
 - [How the flows work](#how-the-flows-work)
 - [Quick start](#quick-start)
@@ -39,6 +51,16 @@ A private, self-hosted PDF assistant. Upload a PDF, index its text locally, and 
 - Supports deleting one document or clearing all document data through the API.
 
 The current implementation accepts **PDF files only**. Text extraction is not OCR: scanned/image-only PDFs may produce no usable text.
+
+## Prerequisites
+
+For the recommended Docker Compose setup:
+
+- Docker Desktop or Docker Engine with Docker Compose v2
+- On Windows, Docker Desktop's Linux container engine enabled
+- Several gigabytes of free disk space for the Ollama models
+
+For a manual local setup, use Python 3.12, Ollama, and Qdrant. The detailed Windows Qdrant setup and model commands are in [Local setup](#local-setup).
 
 ## Architecture
 
@@ -160,12 +182,6 @@ Without a document ID, `/chat` is a general Ollama chat, not a RAG query. With a
 
 ## Quick start
 
-### Prerequisites
-
-- Docker Desktop (or Docker Engine) with Docker Compose v2
-- The Linux container engine enabled
-- Several gigabytes of free disk space for the models
-
 ### Start the stack
 
 From the repository root:
@@ -204,13 +220,7 @@ docker compose down
 
 ### Local setup
 
-Use this option if you want to run the Python app, Ollama, and Qdrant directly on your machine instead of using Compose.
-
-Prerequisites:
-
-- Python 3.12
-- [Ollama](https://ollama.com/download) installed and running on port `11434`
-- Qdrant for Windows available locally and listening on port `6333`
+Use this option if you want to run the Python app, Ollama, and Qdrant directly on your machine instead of using Compose. It requires Python 3.12, [Ollama](https://ollama.com/download) listening on port `11434`, and Qdrant listening on port `6333`.
 
 For a fresh clone, Docker Compose is the portable option: it downloads and runs Qdrant without requiring a separate executable. For a manual Windows setup, download the official **`qdrant-x86_64-pc-windows-msvc.zip`** asset from [Qdrant's latest GitHub release](https://github.com/qdrant/qdrant/releases/latest), then extract it; the archive contains `qdrant.exe`. Keep the executable, `storage`, and `snapshots` outside Git. The repository ignores an optional `local-qdrant/` folder if you choose to unpack Qdrant there.
 
@@ -252,8 +262,6 @@ Open <http://localhost:8000>. Uploaded PDFs are written to the repository's `upl
 
 The interface includes a document sidebar, selected-document indicator, chat history for the current page session, suggested prompts, status/toast messages, and light/dark theme controls.
 
-> **Current integration limitation:** The browser currently sends the selected ID as `document_id` in `/chat`, while the backend request model expects the field `document`. FastAPI ignores the extra `document_id` field, so browser chat currently falls back to general chat instead of document-filtered RAG. The API contract below shows the field the backend currently accepts. This mismatch should be aligned in the UI or API before relying on document-grounded answers from the browser.
-
 ## HTTP API
 
 The app is served from the same origin as its API. Interactive API docs are available at <http://localhost:8001/docs>.
@@ -290,7 +298,7 @@ Example response:
 }
 ```
 
-Non-PDF uploads are rejected with HTTP `400`. A processing failure returns HTTP `500` and removes the saved upload.
+Non-PDF uploads are rejected with HTTP `400`, and PDFs with no extractable text return HTTP `422`. A processing failure returns HTTP `500` and removes the saved upload.
 
 ### `POST /chat`
 
@@ -302,7 +310,7 @@ General chat:
 }
 ```
 
-Document-grounded request (use `document`, not `document_id`, with the current backend):
+Document-grounded request:
 
 ```json
 {
@@ -379,7 +387,7 @@ The embedding dimension is detected from a startup test embedding and used when 
 
 - `ollama_data` persists downloaded Ollama models.
 - `qdrant_data` persists indexed vectors and their payloads.
-- In the current Compose file, `uploads/` is inside the app container and is **not** mounted to a host directory or named volume. Uploaded source PDFs can therefore be lost when the app container is removed/recreated, even though their indexed vectors remain in Qdrant. Back up or mount `uploads/` separately if the original PDFs must persist.
+- Compose mounts `uploads/` from the repository to `/app/uploads`, so uploaded PDFs persist when the app container is recreated. The folder is excluded from Git; back it up separately if the originals must be retained.
 - Local uploads are excluded from Git by `.gitignore`.
 
 ## Configuration and limitations
@@ -389,7 +397,6 @@ The embedding dimension is detected from a startup test embedding and used when 
 - PDFs must contain extractable text. OCR, file size limits, authentication, and multi-user isolation are not implemented.
 - The default Qdrant and Ollama ports are published on the host without authentication. Keep the stack on a trusted machine/network; do not expose these ports publicly as configured.
 - The web UI keeps its uploaded-file list in browser memory. Reloading the page clears that list; `GET /documents` only reports files physically present in `uploads/`.
-- The current browser `/chat` document identifier field mismatch is described in [Using the app](#using-the-app).
 
 ## Troubleshooting
 

@@ -644,6 +644,12 @@ async def upload_file(
                 point
             )
 
+        if not points:
+            raise HTTPException(
+                status_code=422,
+                detail="No readable text found in PDF.",
+            )
+
 
         # ----------------------------------------------------
         # Insert into Qdrant
@@ -685,6 +691,11 @@ async def upload_file(
                 "PDF uploaded and indexed successfully.",
         }
 
+
+    except HTTPException:
+        if file_path.exists():
+            file_path.unlink()
+        raise
 
     except Exception as exc:
 
